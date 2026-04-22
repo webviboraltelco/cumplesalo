@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>¡Feliz Cumpleaños! 🌙☀️</title>
+ 
+  <!-- Favicon: sol y luna como SVG inline, no necesita archivo externo -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>🌙</text></svg>" id="faviconTag"/>
+ 
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Variables ── */
+    :root {
+      --sky-day:   #fef3c0;
+      --sky-night: #0f172a;
+      --sun-color: #f59e0b;
+      --moon-color:#e2e8f0;
+      --card-bg:   rgba(255,255,255,0.18);
+      --text-day:  #1e293b;
+      --text-night:#f1f5f9;
+      --accent:    #f59e0b;
+      --transition: 1.4s cubic-bezier(0.77,0,0.18,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sky-night);
+      transition: background var(--transition);
+      overflow: hidden;
+      position: relative;
+    }
+
+    body.day-mode { background: linear-gradient(160deg, #fef9c3 0%, #fed7aa 60%, #fbbf24 100%); }
+    body.night-mode { background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%); }
+
+    /* ── Stars ── */
+    .stars {
+      position: fixed; inset: 0; pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 2s infinite alternate;
+    }
+    body.day-mode .stars { opacity: 0; }
+    body.night-mode .stars { opacity: 1; }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(0.8); }
+      to   { opacity: 1;   transform: scale(1.2); }
+    }
+
+    /* ── Clouds ── */
+    .clouds {
+      position: fixed; inset: 0; pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    body.night-mode .clouds { opacity: 0; }
+    body.day-mode .clouds { opacity: 1; }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50px;
+      filter: blur(2px);
+      animation: drift linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    @keyframes drift {
+      from { transform: translateX(-200px); }
+      to   { transform: translateX(110vw); }
+    }
+
+    /* ── Sky body (sun/moon orbit) ── */
+    .orbit-track {
+      position: fixed;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 320px; height: 320px;
+      pointer-events: none;
+    }
+
+    .celestial-body {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 72px; height: 72px;
+      margin: -36px 0 0 -36px;
+      border-radius: 50%;
+      transform-origin: 50% 50%;
+    }
+
+    /* Sun */
+    .sun {
+      background: radial-gradient(circle at 40% 40%, #fde68a, #f59e0b 60%, #d97706);
+      box-shadow: 0 0 0 8px rgba(251,191,36,0.25), 0 0 40px rgba(251,191,36,0.5);
+      animation: orbitSun 8s linear infinite;
+    }
+    .sun::before {
+      content: '';
+      position: absolute; inset: -16px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(rgba(251,191,36,0.3) 0deg 10deg, transparent 10deg 20deg);
+      animation: spinRays 4s linear infinite;
+    }
+    @keyframes orbitSun {
+      0%   { transform: rotate(0deg)   translateX(130px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(130px) rotate(-360deg); }
+    }
+    @keyframes spinRays { to { transform: rotate(360deg); } }
+
+    /* Moon */
+    .moon {
+      background: radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1 50%, #94a3b8);
+      box-shadow: 0 0 0 4px rgba(226,232,240,0.2), 0 0 30px rgba(148,163,184,0.4);
+      animation: orbitMoon 8s linear infinite;
+    }
+    /* crater details */
+    .moon::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: rgba(100,116,139,0.3);
+      top: 12px; left: 20px;
+      box-shadow: 14px 16px 0 6px rgba(100,116,139,0.2), -8px 28px 0 4px rgba(100,116,139,0.15);
+    }
+    @keyframes orbitMoon {
+      0%   { transform: rotate(180deg) translateX(130px) rotate(-180deg); }
+      100% { transform: rotate(540deg) translateX(130px) rotate(-540deg); }
+    }
+
+    /* ── Card ── */
+    .card-wrapper {
+      perspective: 1200px;
+      z-index: 10;
+    }
+
+    .card {
+      position: relative;
+      width: min(90vw, 400px);
+      padding: 2.5rem 2rem 2rem;
+      border-radius: 28px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 8px 60px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+      text-align: center;
+      animation: floatCard 4s ease-in-out infinite;
+      transform-style: preserve-3d;
+      transition: box-shadow 0.3s;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px) rotateX(1deg); }
+      50%       { transform: translateY(-12px) rotateX(-1deg); }
+    }
+
+    /* Decorative corner flourish */
+    .card::before {
+      content: '';
+      position: absolute; top: 16px; left: 16px;
+      width: 40px; height: 40px;
+      border-top: 2px solid rgba(251,191,36,0.6);
+      border-left: 2px solid rgba(251,191,36,0.6);
+      border-radius: 4px 0 0 0;
+    }
+    .card::after {
+      content: '';
+      position: absolute; bottom: 16px; right: 16px;
+      width: 40px; height: 40px;
+      border-bottom: 2px solid rgba(251,191,36,0.6);
+      border-right: 2px solid rgba(251,191,36,0.6);
+      border-radius: 0 0 4px 0;
+    }
+
+    /* ── Toggle pill ── */
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s;
+      color: inherit;
+    }
+    .toggle-pill:hover { background: rgba(255,255,255,0.25); transform: scale(1.04); }
+    .toggle-pill .pill-icon { font-size: 1rem; transition: transform 0.5s; }
+
+    /* ── Illustration SVG ── */
+    .illustration {
+      margin: 0 auto 1.5rem;
+      width: 160px; height: 160px;
+      position: relative;
+    }
+    .scene-svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.25));
+    }
+
+    /* ── Typography ── */
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 0.4rem;
+      transition: color var(--transition);
+    }
+    .headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+      transition: color var(--transition);
+    }
+    .headline em { font-style: italic; color: var(--accent); }
+
+    .recipient {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      opacity: 0.85;
+      margin-bottom: 1rem;
+    }
+
+    .message {
+      font-size: 0.9rem;
+      text-align: justify;
+      line-height: 1.7;
+      opacity: 0.8;
+      max-width: 300px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* Dynamic text colors */
+    body.day-mode  .eyebrow, body.day-mode  .headline,
+    body.day-mode  .recipient, body.day-mode  .message { color: var(--text-day); }
+    body.night-mode .eyebrow, body.night-mode .headline,
+    body.night-mode .recipient, body.night-mode .message { color: var(--text-night); }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 0 auto 1.5rem; max-width: 260px;
+    }
+    .divider span { font-size: 1.1rem; }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: rgba(255,255,255,0.3);
+    }
+
+    /* ── Input nombre ── */
+    .name-input {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50px;
+      padding: 0.6rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.1);
+      color: inherit;
+      text-align: center;
+      outline: none;
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+    }
+    .name-input::placeholder { opacity: 0.5; }
+    .name-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(251,191,36,0.2); }
+
+    /* ── Buttons ── */
+    .btn-group { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0.8rem 1.6rem;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(245,158,11,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,158,11,0.5); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: inherit;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+
+    /* ── Confetti ── */
+    .confetti-piece {
+      position: fixed;
+      width: 8px; height: 14px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+      pointer-events: none;
+      z-index: 999;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 0.7rem 1.4rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+      opacity: 0;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── Bounce animation on load ── */
+    .card-wrapper { animation: cardEntrance 0.9s cubic-bezier(0.34,1.56,0.64,1) both; }
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: scale(0.6) translateY(40px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="night-mode">
+
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Clouds -->
+  <div class="clouds" id="clouds"></div>
+
+  <!-- Orbiting sun & moon -->
+  <div class="orbit-track">
+    <div class="celestial-body sun"></div>
+    <div class="celestial-body moon"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="card-wrapper">
+    <div class="card" id="card">
+
+      <!-- Toggle day/night -->
+      <button class="toggle-pill" id="modeToggle" onclick="toggleMode()">
+        <span class="pill-icon" id="pillIcon">🌙</span>
+        <span id="pillLabel">Modo noche</span>
+      </button>
+
+      <!-- SVG Illustration -->
+      <div class="illustration">
+        <svg class="scene-svg" id="sceneSvg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background circle -->
+          <circle cx="80" cy="80" r="76" fill="url(#bgGrad)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+
+          <!-- Mountains -->
+          <polygon points="10,140 55,70 100,140" fill="url(#mtn1)"/>
+          <polygon points="60,140 100,85 150,140" fill="url(#mtn2)"/>
+
+          <!-- Ground -->
+          <ellipse cx="80" cy="145" rx="72" ry="14" fill="url(#ground)"/>
+
+          <!-- Sun (day) -->
+          <g id="sunGroup" opacity="0">
+            <circle cx="80" cy="38" r="22" fill="url(#sunGrad)" filter="url(#glow)"/>
+            <!-- Rays -->
+            <g stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round" opacity="0.8">
+              <line x1="80" y1="10" x2="80" y2="4"/>
+              <line x1="80" y1="66" x2="80" y2="72"/>
+              <line x1="52" y1="38" x2="46" y2="38"/>
+              <line x1="108" y1="38" x2="114" y2="38"/>
+              <line x1="61" y1="19" x2="57" y2="15"/>
+              <line x1="99" y1="57" x2="103" y2="61"/>
+              <line x1="99" y1="19" x2="103" y2="15"/>
+              <line x1="61" y1="57" x2="57" y2="61"/>
+            </g>
+          </g>
+
+          <!-- Moon (night) -->
+          <g id="moonGroup" opacity="1">
+            <circle cx="80" cy="40" r="22" fill="url(#moonGrad)" filter="url(#moonGlow)"/>
+            <!-- Moon crescent overlay -->
+            <circle cx="91" cy="33" r="18" fill="url(#bgGrad)" opacity="0.85"/>
+            <!-- Stars around moon -->
+            <circle cx="50" cy="30" r="1.5" fill="#E2E8F0" opacity="0.9"/>
+            <circle cx="120" cy="25" r="2"   fill="#E2E8F0" opacity="0.7"/>
+            <circle cx="115" cy="55" r="1.2" fill="#E2E8F0" opacity="0.8"/>
+            <circle cx="42"  cy="55" r="1"   fill="#E2E8F0" opacity="0.6"/>
+            <circle cx="130" cy="42" r="1.5" fill="#FCD34D" opacity="0.9"/>
+            <!-- Sparkle -->
+            <path d="M130 42 L131.5 38 L133 42 L131.5 46 Z" fill="#FCD34D" opacity="0.7"/>
+          </g>
+
+          <!-- Little house -->
+          <rect x="60" y="118" width="30" height="22" rx="2" fill="#4C1D95" opacity="0.8"/>
+          <polygon points="55,120 80,104 105,120" fill="#6D28D9" opacity="0.9"/>
+          <rect x="70" y="128" width="10" height="12" rx="1" fill="#FCD34D" opacity="0.6"/>
+          <!-- window light glow -->
+          <rect x="68" y="126" width="14" height="14" rx="2" fill="url(#windowGlow)" opacity="0.4"/>
+
+          <!-- Tree left -->
+          <rect x="24" y="126" width="5" height="14" rx="2" fill="#065F46" opacity="0.7"/>
+          <ellipse cx="26" cy="120" rx="11" ry="13" fill="#064E3B" opacity="0.85"/>
+          <ellipse cx="26" cy="113" rx="8"  ry="10" fill="#047857" opacity="0.9"/>
+
+          <!-- Tree right -->
+          <rect x="126" y="126" width="5" height="14" rx="2" fill="#065F46" opacity="0.7"/>
+          <ellipse cx="128" cy="120" rx="11" ry="13" fill="#064E3B" opacity="0.85"/>
+          <ellipse cx="128" cy="113" rx="8"  ry="10" fill="#047857" opacity="0.9"/>
+
+          <!-- Gradients & filters -->
+          <defs>
+            <radialGradient id="bgGrad" cx="50%" cy="30%" r="70%">
+              <stop offset="0%"   stop-color="#1e1b4b" class="bgStop1"/>
+              <stop offset="100%" stop-color="#0f172a" class="bgStop2"/>
+            </radialGradient>
+            <radialGradient id="sunGrad" cx="40%" cy="35%">
+              <stop offset="0%"   stop-color="#FDE68A"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </radialGradient>
+            <radialGradient id="moonGrad" cx="40%" cy="35%">
+              <stop offset="0%"   stop-color="#F8FAFC"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </radialGradient>
+            <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#4C1D95" class="mtn1a"/>
+              <stop offset="100%" stop-color="#1e1b4b" class="mtn1b"/>
+            </linearGradient>
+            <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#5B21B6" class="mtn2a"/>
+              <stop offset="100%" stop-color="#1e1b4b" class="mtn2b"/>
+            </linearGradient>
+            <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#1e3a2f"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </linearGradient>
+            <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"   stop-color="#FCD34D"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="moonGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Text content -->
+      <p class="eyebrow">✦ con todo el amor del mundo ✦</p>
+      <h1 class="headline">¡Feliz <em>Cumpleaños!</em></h1>
+
+      <p class="recipient" id="recipientDisplay">para ti 🌸</p>
+
+      <div class="divider"><span>🎂</span></div>
+
+      <p class="message">
+        Hola Salo, en este dia tan espcial quiero desearte un cumpleaños 
+        lleno de bendiciones que este año nuevo te traiga alegrias y momentos inolvidables. <br>
+        Estos 30 años que hoy celebras sean solo el comienzo de una nueva etapa llena de éxitos, amor y felicidad.
+        Que este día brille como el sol y sea tan mágico como la noche.<br>
+        Que cada sueño tuyo encuentre su camino. ¡Te lo mereces todo! 🌙☀️ <br>
+        COMO SIEMPRE TE DIGO TE AMARE PARA TODA LA VIDA 😍❤️
+      </p>
+
+
+
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+<script>
+  /* ─── Estado ─── */
+  let isDay = false;
+
+  /* ─── Inicializar estrellas ─── */
+  function createStars() {
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 70; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.5 + 0.5;
+      star.style.cssText = `
+        width:${size}px; height:${size}px;
+        top:${Math.random()*100}%;
+        left:${Math.random()*100}%;
+        animation-delay:${Math.random()*3}s;
+        animation-duration:${1.5 + Math.random()*2}s;
+      `;
+      container.appendChild(star);
+    }
+  }
+
+  /* ─── Nubes ─── */
+  function createClouds() {
+    const container = document.getElementById('clouds');
+    const configs = [
+      { top: '12%', w: 90,  h: 28, delay: '0s',   dur: '22s' },
+      { top: '22%', w: 130, h: 38, delay: '-8s',  dur: '30s' },
+      { top: '8%',  w: 70,  h: 22, delay: '-14s', dur: '18s' },
+      { top: '35%', w: 100, h: 32, delay: '-5s',  dur: '26s' },
+    ];
+    configs.forEach(c => {
+      const cloud = document.createElement('div');
+      cloud.className = 'cloud';
+      cloud.style.cssText = `
+        top:${c.top}; width:${c.w}px; height:${c.h}px;
+        animation-delay:${c.delay}; animation-duration:${c.dur};
+      `;
+      cloud.style.left = '-200px';
+
+      // bump on cloud
+      const bump = document.createElement('div');
+      bump.style.cssText = `
+        position:absolute; width:${c.w*0.5}px; height:${c.h*1.5}px;
+        background:rgba(255,255,255,0.85); border-radius:50%;
+        top:-50%; left:25%;
+      `;
+      cloud.appendChild(bump);
+      container.appendChild(cloud);
+    });
+  }
+
+  /* ─── Toggle día / noche ─── */
+  function toggleMode() {
+    isDay = !isDay;
+    const body      = document.body;
+    const icon      = document.getElementById('pillIcon');
+    const label     = document.getElementById('pillLabel');
+    const sunGroup  = document.getElementById('sunGroup');
+    const moonGroup = document.getElementById('moonGroup');
+    const svg       = document.getElementById('sceneSvg');
+
+    if (isDay) {
+      body.className  = 'day-mode';
+      icon.textContent  = '☀️';
+      label.textContent = 'Modo día';
+      sunGroup.style.opacity  = '1';
+      moonGroup.style.opacity = '0';
+      // update SVG gradients to warm day sky
+      animateSvgToDay(svg);
+    } else {
+      body.className  = 'night-mode';
+      icon.textContent  = '🌙';
+      label.textContent = 'Modo noche';
+      sunGroup.style.opacity  = '0';
+      moonGroup.style.opacity = '1';
+      animateSvgToNight(svg);
+    }
+
+    sunGroup.style.transition  = 'opacity 1s';
+    moonGroup.style.transition = 'opacity 1s';
+  }
+
+  function animateSvgToDay(svg) {
+    // Warm mountain + sky colors
+    setGradientColors(svg, '.bgStop1', '#fde68a');
+    setGradientColors(svg, '.bgStop2', '#fed7aa');
+    setGradientColors(svg, '.mtn1a',   '#9f1239');
+    setGradientColors(svg, '.mtn1b',   '#be185d');
+    setGradientColors(svg, '.mtn2a',   '#b45309');
+    setGradientColors(svg, '.mtn2b',   '#d97706');
+  }
+  function animateSvgToNight(svg) {
+    setGradientColors(svg, '.bgStop1', '#1e1b4b');
+    setGradientColors(svg, '.bgStop2', '#0f172a');
+    setGradientColors(svg, '.mtn1a',   '#4C1D95');
+    setGradientColors(svg, '.mtn1b',   '#1e1b4b');
+    setGradientColors(svg, '.mtn2a',   '#5B21B6');
+    setGradientColors(svg, '.mtn2b',   '#1e1b4b');
+  }
+  function setGradientColors(svg, selector, color) {
+    svg.querySelectorAll(selector).forEach(el => el.setAttribute('stop-color', color));
+  }
+
+  /* ─── Actualizar nombre ─── */
+  function updateRecipient(val) {
+    const el = document.getElementById('recipientDisplay');
+    el.textContent = val.trim() ? `para ${val.trim()} 🌸` : 'para ti 🌸';
+  }
+
+  /* ─── Construir URL compartible ─── */
+  function buildShareURL() {
+    const name    = document.getElementById('nameInput').value.trim();
+    const baseURL = window.location.href.split('?')[0];
+    const params  = name ? `?para=${encodeURIComponent(name)}` : '';
+    return baseURL + params;
+  }
+
+  /* ─── Compartir por SMS ─── */
+  function shareViaSMS() {
+    const name = document.getElementById('nameInput').value.trim();
+    const url  = buildShareURL();
+    const msg  = name
+      ? `🎂🌙 ¡Feliz cumpleaños ${name}! Te envío esta tarjeta especial: ${url}`
+      : `🎂🌙 ¡Feliz cumpleaños! Mira esta tarjeta especial para ti: ${url}`;
+
+    // sms: funciona en móvil con body automático
+    window.open(`sms:?body=${encodeURIComponent(msg)}`);
+    showToast('📲 Abriendo mensajes de texto…');
+  }
+
+  /* ─── Copiar enlace ─── */
+  async function copyLink() {
+    const url = buildShareURL();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('✅ ¡Enlace copiado al portapapeles!');
+    } catch {
+      // Fallback para navegadores más restrictivos
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✅ ¡Enlace copiado!');
+    }
+  }
+
+  /* ─── Toast notification ─── */
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  /* ─── Confetti al cargar ─── */
+  function launchConfetti() {
+    const colors = ['#f59e0b','#ef4444','#8b5cf6','#10b981','#3b82f6','#ec4899','#fcd34d'];
+    for (let i = 0; i < 70; i++) {
+      setTimeout(() => {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.cssText = `
+          left: ${Math.random()*100}vw;
+          top: -20px;
+          background: ${colors[Math.floor(Math.random()*colors.length)]};
+          transform: rotate(${Math.random()*360}deg);
+          animation-duration: ${1.8 + Math.random()*2}s;
+          animation-delay: ${Math.random()*1.5}s;
+          width: ${6 + Math.random()*8}px;
+          height: ${10 + Math.random()*12}px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        `;
+        document.body.appendChild(piece);
+        // Limpiar después de la animación
+        setTimeout(() => piece.remove(), 5000);
+      }, i * 30);
+    }
+  }
+
+  /* ─── Leer parámetros de URL ─── */
+  function readURLParams() {
+    const params = new URLSearchParams(window.location.search);
+    const name   = params.get('para');
+    if (name) {
+      document.getElementById('nameInput').value = name;
+      updateRecipient(name);
+    }
+  }
+
+  /* ─── Card 3D tilt on mouse ─── */
+  const card = document.getElementById('card');
+  document.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx   = rect.left + rect.width / 2;
+    const cy   = rect.top  + rect.height / 2;
+    const dx   = (e.clientX - cx) / rect.width;
+    const dy   = (e.clientY - cy) / rect.height;
+    card.style.transform = `rotateY(${dx * 10}deg) rotateX(${-dy * 8}deg)`;
+    card.style.transition = 'transform 0.1s';
+  });
+  document.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform 0.6s cubic-bezier(0.34,1.56,0.64,1)';
+  });
+
+  /* ─── Init ─── */
+  createStars();
+  createClouds();
+  readURLParams();
+  setTimeout(launchConfetti, 600);
+</script>
+</body>
+</html>
